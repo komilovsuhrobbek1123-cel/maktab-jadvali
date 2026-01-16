@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maktab 6 Kunlik Jadval Tizimi</title>
+    <style>
+        :root { --p: #4f46e5; --dark: #1e293b; --bg: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { color: var(--p); }
+
+        .selector-box { background: #f1f5f9; padding: 20px; border-radius: 15px; margin-bottom: 30px; text-align: center; }
+        select { padding: 12px; font-size: 1rem; border-radius: 10px; border: 2px solid var(--p); outline: none; }
+        .btn { background: var(--p); color: white; border: none; padding: 12px 25px; border-radius: 10px; cursor: pointer; font-weight: bold; margin-left: 10px; }
+
+        #jadvalSection { display: none; overflow-x: auto; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; min-width: 800px; }
+        th, td { padding: 12px; border: 1px solid #e2e8f0; text-align: center; font-size: 0.9rem; }
+        th { background: var(--p); color: white; }
+        .hour-col { font-weight: bold; background: #f8fafc; color: var(--p); width: 80px; }
+        .current-class-tag { background: #e0e7ff; color: var(--p); padding: 8px 20px; border-radius: 30px; font-weight: bold; display: inline-block; margin-bottom: 15px; }
+        
+        tr:hover { background-color: #f1f5f9; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🏫 Maktab Elektron Jadvali</h1>
+        <p>5-11 sinflar uchun haftalik (6 kunlik) darslar</p>
+    </div>
+
+    <div class="selector-box">
+        <label><b>Sinfingizni tanlang:</b> </label>
+        <select id="classSelect">
+            <option value="">-- Tanlang --</option>
+            <script>
+                for(let i=5; i<=11; i++) document.write(`<option value="${i}">${i}-sinf</option>`);
+            </script>
+        </select>
+        <button class="btn" onclick="updateJadval()">Ko'rish</button>
+    </div>
+
+    <div id="jadvalSection">
+        <center><div id="classTag" class="current-class-tag"></div></center>
+        <table>
+            <thead>
+                <tr>
+                    <th>Soat</th>
+                    <th>Du</th>
+                    <th>Se</th>
+                    <th>Chor</th>
+                    <th>Pay</th>
+                    <th>Ju</th>
+                    <th>Shan</th>
+                </tr>
+            </thead>
+            <tbody id="jadvalBody">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Har bir sinf uchun 6 kun va 6 soatlik darslar (Misol tariqasida)
+    const darslar = {
+        "9": [
+            ["Matematika", "Fizika", "Tarix", "Ona tili", "Ingliz tili", "Adabiyot"],
+            ["Informatika", "Kimyo", "Matematika", "Geografiya", "Jismoniy t.", "Fizika"],
+            ["Ona tili", "Biologiya", "Rus tili", "Algebra", "Tarix", "Chizmachilik"],
+            ["Ingliz tili", "Geometriya", "Kimyo", "Ona tili", "Biologiya", "Informatika"],
+            ["Tarix", "Algebra", "Fizika", "Ingliz tili", "Adabiyot", "Rus tili"],
+            ["Adabiyot", "Jismoniy t.", "Ona tili", "Kimyo", "Matematika", "Tarbiyaviy s."]
+        ],
+        // Boshqa sinflar uchun ham shunday massivlar qo'shiladi
+    };
+
+    // 5-11 sinflar uchun avtomatik ma'lumot generatsiyasi (Siz buni tahrirlashingiz mumkin)
+    const generateDefaultData = () => {
+        const fanlar = ["Matematika", "Fizika", "Ona tili", "Tarix", "Kimyo", "Ingliz tili", "Informatika", "Biologiya", "Adabiyot", "Geografiya"];
+        for (let i = 5; i <= 11; i++) {
+            if (!darslar[i]) {
+                darslar[i] = Array.from({ length: 6 }, () => 
+                    Array.from({ length: 6 }, () => fanlar[Math.floor(Math.random() * fanlar.length)])
+                );
+            }
+        }
+    };
+    generateDefaultData();
+
+    function updateJadval() {
+        const sinf = document.getElementById('classSelect').value;
+        if (!sinf) { alert("Sinfni tanlang!"); return; }
+
+        document.getElementById('classTag').innerText = sinf + "-sinf dars jadvali";
+        const body = document.getElementById('jadvalBody');
+        body.innerHTML = "";
+
+        // 6 ta soat (qatorlar) bo'yicha aylanamiz
+        for (let soat = 0; soat < 6; soat++) {
+            let row = `<tr><td class="hour-col">${soat + 1}-soat</td>`;
+            // 6 ta kun (ustunlar) bo'yicha aylanamiz
+            for (let kun = 0; kun < 6; kun++) {
+                row += `<td>${darslar[sinf][kun][soat]}</td>`;
+            }
+            row += `</tr>`;
+            body.innerHTML += row;
+        }
+
+        document.getElementById('jadvalSection').style.display = "block";
+    }
+</script>
+
+</body>
+</html>
